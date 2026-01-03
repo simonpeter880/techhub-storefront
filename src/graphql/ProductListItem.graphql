@@ -2,6 +2,7 @@ fragment ProductListItem on Product {
 	id
 	name
 	slug
+	isAvailable
 	pricing {
 		priceRange {
 			start {
@@ -21,9 +22,14 @@ fragment ProductListItem on Product {
 	category {
 		id
 		name
+		slug
 	}
 	thumbnail(size: 1024, format: WEBP) {
 		url
 		alt
+	}
+	variants {
+		id
+		quantityAvailable
 	}
 }

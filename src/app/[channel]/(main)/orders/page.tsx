@@ -1,38 +1,37 @@
-import { CurrentUserOrderListDocument } from "@/gql/graphql";
 import { executeGraphQL } from "@/lib/graphql";
-import { LoginForm } from "@/ui/components/LoginForm";
-import { OrderListItem } from "@/ui/components/OrderListItem";
+import { CurrentUserDocument } from "@/gql/graphql";
+import { getUserOrders } from "@/app/account-queries";
+import { TemuOrdersPage } from "@/ui/components/TemuOrdersPage";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { Loader } from "@/ui/atoms/Loader";
 
-export default async function OrderPage() {
-	const { me: user } = await executeGraphQL(CurrentUserOrderListDocument, {
-		cache: "no-cache",
-	});
+export const metadata = {
+	title: "My Orders - TechHub Electronics",
+	description: "View and track your orders",
+};
 
-	if (!user) {
-		return <LoginForm />;
+export default async function OrdersPage(props: { params: Promise<{ channel: string }> }) {
+	const params = await props.params;
+
+	let user = null;
+	try {
+		const { me } = await executeGraphQL(CurrentUserDocument, { cache: "no-store" });
+		user = me;
+	} catch {
+		// Not logged in
 	}
 
-	const orders = user.orders?.edges || [];
+	if (!user) {
+		redirect(`/${params.channel}/login?redirect=/orders`);
+	}
+
+	// Fetch all orders for the user
+	const orders = await getUserOrders(params.channel);
 
 	return (
-		<div className="mx-auto max-w-7xl p-8">
-			<h1 className="text-2xl font-bold tracking-tight text-neutral-900">
-				{user.firstName ? user.firstName : user.email}&rsquo;s orders
-			</h1>
-
-			{orders.length === 0 ? (
-				<div className="mt-8">
-					<div className="rounded border border-neutral-100 bg-white p-4">
-						<div className="flex items-center">No orders found</div>
-					</div>
-				</div>
-			) : (
-				<ul className="mt-8 space-y-6">
-					{orders.map(({ node: order }) => {
-						return <OrderListItem order={order} key={order.id} />;
-					})}
-				</ul>
-			)}
-		</div>
+		<Suspense fallback={<Loader />}>
+			<TemuOrdersPage channel={params.channel} orders={orders} />
+		</Suspense>
 	);
 }

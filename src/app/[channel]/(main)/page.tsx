@@ -1,16 +1,18 @@
-import { ProductListByCollectionDocument } from "@/gql/graphql";
+import { ProductListByCollectionDocument, ProductListDocument } from "@/gql/graphql";
 import { executeGraphQL } from "@/lib/graphql";
-import { ProductList } from "@/ui/components/ProductList";
+import { TemuHomepage } from "@/ui/components/TemuHomepage";
 
 export const metadata = {
-	title: "ACME Storefront, powered by Saleor & Next.js",
+	title: "TechHub Electronics - Shop Like a Billionaire | Unbeatable Deals",
 	description:
-		"Storefront Next.js Example for building performant e-commerce experiences with Saleor - the composable, headless commerce platform for global brands.",
+		"Incredible deals on electronics. Save up to 90% on smartphones, laptops, tablets, gaming consoles. Free shipping on orders over $50. Shop now!",
 };
 
 export default async function Page(props: { params: Promise<{ channel: string }> }) {
 	const params = await props.params;
-	const data = await executeGraphQL(ProductListByCollectionDocument, {
+
+	// Try fetching from collection first
+	const collectionData = await executeGraphQL(ProductListByCollectionDocument, {
 		variables: {
 			slug: "featured-products",
 			channel: params.channel,
@@ -18,16 +20,23 @@ export default async function Page(props: { params: Promise<{ channel: string }>
 		revalidate: 60,
 	});
 
-	if (!data.collection?.products) {
+	let products = collectionData.collection?.products?.edges.map(({ node: product }) => product) || [];
+
+	// Fallback: if collection is empty, fetch products directly
+	if (products.length === 0) {
+		const productData = await executeGraphQL(ProductListDocument, {
+			variables: {
+				channel: params.channel,
+				first: 20,
+			},
+			revalidate: 60,
+		});
+		products = productData.products?.edges.map(({ node: product }) => product) || [];
+	}
+
+	if (products.length === 0) {
 		return null;
 	}
 
-	const products = data.collection?.products.edges.map(({ node: product }) => product);
-
-	return (
-		<section className="mx-auto max-w-7xl p-8 pb-16">
-			<h2 className="sr-only">Product list</h2>
-			<ProductList products={products} />
-		</section>
-	);
+	return <TemuHomepage products={products} channel={params.channel} />;
 }

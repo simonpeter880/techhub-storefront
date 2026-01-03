@@ -11,15 +11,6 @@ export function TemuEmailVerificationPage({ channel, token, email }: { channel: 
 	const [resending, setResending] = useState(false);
 	const [resendSuccess, setResendSuccess] = useState(false);
 
-	useEffect(() => {
-		if (token && email) {
-			verifyEmail(token, email);
-		} else {
-			setStatus("error");
-			setError("No verification token or email provided");
-		}
-	}, [token, email]);
-
 	const verifyEmail = async (verificationToken: string, emailAddress: string) => {
 		try {
 			const result = await verifyEmailAction(verificationToken, emailAddress);
@@ -34,6 +25,16 @@ export function TemuEmailVerificationPage({ channel, token, email }: { channel: 
 			setError("An unexpected error occurred");
 		}
 	};
+
+	useEffect(() => {
+		if (token && email) {
+			verifyEmail(token, email);
+		} else {
+			setStatus("error");
+			setError("No verification token or email provided");
+		}
+		 
+	}, [token, email]);
 
 	const handleResend = async () => {
 		setResending(true);

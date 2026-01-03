@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { CheckoutCreateDocument, CheckoutFindDocument } from "@/gql/graphql";
+import { CheckoutCreateDocument, CheckoutFindDocument, CheckoutDeleteLinesDocument, CheckoutLinesUpdateDocument } from "@/gql/graphql";
 import { executeGraphQL } from "@/lib/graphql";
 
 export async function getIdFromCookies(channel: string) {
@@ -45,3 +45,23 @@ export async function findOrCreate({ channel, checkoutId }: { checkoutId?: strin
 
 export const create = ({ channel }: { channel: string }) =>
 	executeGraphQL(CheckoutCreateDocument, { cache: "no-cache", variables: { channel } });
+
+export async function updateLine(checkoutId: string, lineId: string, quantity: number) {
+	return executeGraphQL(CheckoutLinesUpdateDocument, {
+		cache: "no-cache",
+		variables: {
+			checkoutId,
+			lines: [{ lineId, quantity }],
+		},
+	});
+}
+
+export async function removeLine(checkoutId: string, lineId: string) {
+	return executeGraphQL(CheckoutDeleteLinesDocument, {
+		cache: "no-cache",
+		variables: {
+			checkoutId,
+			lineIds: [lineId],
+		},
+	});
+}

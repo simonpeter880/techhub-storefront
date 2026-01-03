@@ -1,7 +1,40 @@
 import { ProductElement } from "./ProductElement";
+import { ProductListItem } from "./ProductListItem";
 import { type ProductListItemFragment } from "@/gql/graphql";
 
-export const ProductList = ({ products }: { products: readonly ProductListItemFragment[] }) => {
+interface ProductListProps {
+	products: readonly ProductListItemFragment[];
+	viewMode?: "grid" | "list";
+	channel?: string;
+}
+
+export const ProductList = ({ products, viewMode = "grid", channel = "default-channel" }: ProductListProps) => {
+	if (viewMode === "list") {
+		return (
+			<ul
+				role="list"
+				data-testid="ProductList"
+				className="flex flex-col gap-4"
+			>
+				{products.map((product) => (
+					<li key={product.id}>
+						<ProductListItem
+							product={{
+								id: product.id,
+								name: product.name,
+								slug: product.slug,
+								thumbnail: product.thumbnail ?? undefined,
+								pricing: product.pricing ?? undefined,
+								category: product.category ?? undefined,
+							}}
+							channel={channel}
+						/>
+					</li>
+				))}
+			</ul>
+		);
+	}
+
 	return (
 		<ul
 			role="list"

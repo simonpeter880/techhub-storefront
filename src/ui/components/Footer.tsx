@@ -82,16 +82,31 @@ export async function Footer({ channel }: { channel: string }) {
 				)}
 
 				<div className="flex flex-col justify-between border-t border-neutral-200 py-10 sm:flex-row">
-					<p className="text-sm text-neutral-500">Copyright &copy; {currentYear} Your Store, Inc.</p>
-					<p className="flex gap-1 text-sm text-neutral-500">
-						Powered by{" "}
-						<Link target={"_blank"} href={"https://saleor.io/"}>
-							Saleor
-						</Link>{" "}
-						<Link href={"https://github.com/saleor/saleor"} target={"_blank"} className={"opacity-30"}>
-							<Image alt="Saleor github repository" height={20} width={20} src={"/github-mark.svg"} />
-						</Link>
-					</p>
+					<div className="mb-4 sm:mb-0">
+						<p className="text-sm font-semibold text-neutral-900">TechHub Electronics</p>
+						<p className="mt-1 text-sm text-neutral-500">Your premier destination for cutting-edge technology</p>
+						<p className="mt-2 text-sm text-neutral-500">Copyright &copy; {currentYear} TechHub Electronics, Inc.</p>
+					</div>
+					<div className="flex flex-col gap-2 text-sm text-neutral-500">
+						<div className="flex items-center gap-2">
+							<svg className="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+								<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+							</svg>
+							<span>1 Year Warranty on All Products</span>
+						</div>
+						<div className="flex items-center gap-2">
+							<svg className="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+								<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+							</svg>
+							<span>Free Shipping on Orders Over $100</span>
+						</div>
+						<p className="mt-2 flex gap-1">
+							Powered by{" "}
+							<Link target={"_blank"} href={"https://saleor.io/"} className="underline hover:text-blue-600">
+								Saleor
+							</Link>
+						</p>
+					</div>
 				</div>
 			</div>
 		</footer>

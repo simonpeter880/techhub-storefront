@@ -2,10 +2,9 @@ import { notFound } from "next/navigation";
 import { ProductListPaginatedDocument, OrderDirection, ProductOrderField } from "@/gql/graphql";
 import { executeGraphQL } from "@/lib/graphql";
 import { Pagination } from "@/ui/components/Pagination";
-import { ProductList } from "@/ui/components/ProductList";
-
+import { ProductFilters } from "@/ui/components/ProductFilters";
+import { ProductsPageClient } from "@/ui/components/ProductsPageClient";
 import { getPaginatedListVariables } from "@/lib/utils";
-import { SortBy } from "@/ui/components/SortBy";
 
 export const metadata = {
 	title: "Products · Saleor Storefront example",
@@ -54,12 +53,22 @@ export default async function Page(props: {
 
 	return (
 		<section className="mx-auto max-w-7xl p-8 pb-16">
-			<div className="mb-6 flex justify-end">
-				<SortBy />
+			<div className="flex gap-8">
+				<div className="hidden w-64 flex-shrink-0 lg:block">
+					<ProductFilters />
+				</div>
+				<div className="flex-1">
+					<div className="mb-4 lg:hidden">
+						<ProductFilters />
+					</div>
+					<h2 className="sr-only">Product list</h2>
+					<ProductsPageClient
+						products={products.edges.map((e) => e.node)}
+						channel={params.channel}
+					/>
+					<Pagination pageInfo={products.pageInfo} />
+				</div>
 			</div>
-			<h2 className="sr-only">Product list</h2>
-			<ProductList products={products.edges.map((e) => e.node)} />
-			<Pagination pageInfo={products.pageInfo} />
 		</section>
 	);
 }
