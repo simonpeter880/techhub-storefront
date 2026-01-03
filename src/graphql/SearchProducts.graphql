@@ -7,6 +7,9 @@ query SearchProducts(
 	$last: Int
 	$before: String
 	$channel: String!
+	$categories: [ID!]
+	$minPrice: Float
+	$maxPrice: Float
 ) {
 	products(
 		first: $first
@@ -15,7 +18,7 @@ query SearchProducts(
 		before: $before
 		channel: $channel
 		sortBy: { field: $sortBy, direction: $sortDirection }
-		filter: { search: $search }
+		filter: { search: $search, categories: $categories, price: { gte: $minPrice, lte: $maxPrice } }
 	) {
 		totalCount
 		edges {
